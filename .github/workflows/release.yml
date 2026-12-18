@@ -42,6 +42,383 @@ jobs:
           rm -f source/scalavault/build.gradle
           cp source/scalavault-library.gradle.kts source/scalavault/build.gradle.kts
 
+          # Library R IDs are intentionally non-final in AGP 8+. Convert the
+          # upstream menu dispatch switches to equivalent runtime comparisons.
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("source/scalavault/app/src/main/java/io/scalaproject/vault")
+          patches = {
+              "LoginFragment.java": [
+                  ("""        switch (item.getItemId()) {
+                      case R.id.action_stealthmode:
+                          openWallet(listItem.name, true);
+                          break;
+                      case R.id.action_info:
+                          showInfo(listItem.name);
+                          break;
+                      case R.id.action_receive:
+                          showReceive(listItem.name);
+                          break;
+                      case R.id.action_rename:
+                          activityCallback.onWalletRename(listItem.name);
+                          break;
+                      case R.id.action_backup:
+                          activityCallback.onWalletBackup(listItem.name);
+                          break;
+                      case R.id.action_archive:
+                          activityCallback.onWalletArchive(listItem.name);
+                          break;
+                      default:
+                          return super.onContextItemSelected(item);
+                  }""",
+                   """        int menuId = item.getItemId();
+                  if (menuId == R.id.action_stealthmode) {
+                      openWallet(listItem.name, true);
+                  } else if (menuId == R.id.action_info) {
+                      showInfo(listItem.name);
+                  } else if (menuId == R.id.action_receive) {
+                      showReceive(listItem.name);
+                  } else if (menuId == R.id.action_rename) {
+                      activityCallback.onWalletRename(listItem.name);
+                  } else if (menuId == R.id.action_backup) {
+                      activityCallback.onWalletBackup(listItem.name);
+                  } else if (menuId == R.id.action_archive) {
+                      activityCallback.onWalletArchive(listItem.name);
+                  } else {
+                      return super.onContextItemSelected(item);
+                  }"""),
+                  ("""        switch (id) {
+                      case R.id.fab:
+                          animateFAB();
+                          break;
+                      case R.id.fabNew:
+                          fabScreen.setVisibility(View.INVISIBLE);
+                          isFabOpen = false;
+                          activityCallback.onAddWallet(GenerateFragment.TYPE_NEW);
+                          break;
+                      case R.id.fabView:
+                          animateFAB();
+                          activityCallback.onAddWallet(GenerateFragment.TYPE_VIEWONLY);
+                          break;
+                      case R.id.fabKey:
+                          animateFAB();
+                          activityCallback.onAddWallet(GenerateFragment.TYPE_KEY);
+                          break;
+                      case R.id.fabSeed:
+                          animateFAB();
+                          activityCallback.onAddWallet(GenerateFragment.TYPE_SEED);
+                          break;
+                      case R.id.fabLedger:
+                          Timber.d("FAB_LEDGER");
+                          animateFAB();
+                          activityCallback.onAddWallet(GenerateFragment.TYPE_LEDGER);
+                          break;
+                      case R.id.fabScreen:
+                          animateFAB();
+                          break;
+                  }""",
+                   """        if (id == R.id.fab) {
+                      animateFAB();
+                  } else if (id == R.id.fabNew) {
+                      fabScreen.setVisibility(View.INVISIBLE);
+                      isFabOpen = false;
+                      activityCallback.onAddWallet(GenerateFragment.TYPE_NEW);
+                  } else if (id == R.id.fabView) {
+                      animateFAB();
+                      activityCallback.onAddWallet(GenerateFragment.TYPE_VIEWONLY);
+                  } else if (id == R.id.fabKey) {
+                      animateFAB();
+                      activityCallback.onAddWallet(GenerateFragment.TYPE_KEY);
+                  } else if (id == R.id.fabSeed) {
+                      animateFAB();
+                      activityCallback.onAddWallet(GenerateFragment.TYPE_SEED);
+                  } else if (id == R.id.fabLedger) {
+                      Timber.d("FAB_LEDGER");
+                      animateFAB();
+                      activityCallback.onAddWallet(GenerateFragment.TYPE_LEDGER);
+                  } else if (id == R.id.fabScreen) {
+                      animateFAB();
+                  }""")
+              ],
+              "NodeFragment.java": [
+                  ("""        switch (item.getItemId()) {
+                      case R.id.action_edit_node:
+                          EditDialog diag = createEditDialog(nodeInfo);
+                          if (diag != null) {
+                              diag.show();
+                          }
+
+                          break;
+                      case R.id.action_delete_node:
+                          onDeleteNode(nodeInfo);
+                          break;
+                      default:
+                          return super.onContextItemSelected(item);
+                  }""",
+                   """        int menuId = item.getItemId();
+                  if (menuId == R.id.action_edit_node) {
+                      EditDialog diag = createEditDialog(nodeInfo);
+                      if (diag != null) {
+                          diag.show();
+                      }
+                  } else if (menuId == R.id.action_delete_node) {
+                      onDeleteNode(nodeInfo);
+                  } else {
+                      return super.onContextItemSelected(item);
+                  }""")
+              ],
+              "LoginActivity.java": [
+                  ("""        return switch (item.getItemId()) {
+                      case R.id.action_create_help_new -> {
+                          HelpFragment.display(getSupportFragmentManager(), R.string.help_create_new);
+                          yield true;
+                      }
+                      case R.id.action_create_help_keys -> {
+                          HelpFragment.display(getSupportFragmentManager(), R.string.help_create_keys);
+                          yield true;
+                      }
+                      case R.id.action_create_help_view -> {
+                          HelpFragment.display(getSupportFragmentManager(), R.string.help_create_view);
+                          yield true;
+                      }
+                      case R.id.action_create_help_seed -> {
+                          HelpFragment.display(getSupportFragmentManager(), R.string.help_create_seed);
+                          yield true;
+                      }
+                      case R.id.action_create_help_ledger -> {
+                          HelpFragment.display(getSupportFragmentManager(), R.string.help_create_ledger);
+                          yield true;
+                      }
+                      case R.id.action_details_help -> {
+                          HelpFragment.display(getSupportFragmentManager(), R.string.help_details);
+                          yield true;
+                      }
+                      case R.id.action_details_changepw -> {
+                          onWalletChangePassword();
+                          yield true;
+                      }
+                      case R.id.action_license_info -> {
+                          AboutFragment.display(getSupportFragmentManager());
+                          yield true;
+                      }
+                      case R.id.action_help_list -> {
+                          HelpFragment.display(getSupportFragmentManager(), R.string.help_list);
+                          yield true;
+                      }
+                      case R.id.action_help_node -> {
+                          HelpFragment.display(getSupportFragmentManager(), R.string.help_node_2);
+                          yield true;
+                      }
+                      case R.id.action_privacy_policy -> {
+                          PrivacyFragment.display(getSupportFragmentManager());
+                          yield true;
+                      }
+                      case R.id.action_language -> {
+                          onChangeLocale();
+                          yield true;
+                      }
+                      case R.id.action_nodes -> {
+                          onNodePrefs();
+                          yield true;
+                      }
+                      case R.id.action_mobile_miner -> {
+                          startActivity(new Intent(this, MobileMinerActivity.class));
+                          yield true;
+                      }
+                      case R.id.action_debug -> {
+                          toggleDebugInfo();
+                          yield true;
+                      }
+                      default -> super.onOptionsItemSelected(item);
+                  };""",
+                   """        int menuId = item.getItemId();
+                  if (menuId == R.id.action_create_help_new) {
+                      HelpFragment.display(getSupportFragmentManager(), R.string.help_create_new);
+                      return true;
+                  } else if (menuId == R.id.action_create_help_keys) {
+                      HelpFragment.display(getSupportFragmentManager(), R.string.help_create_keys);
+                      return true;
+                  } else if (menuId == R.id.action_create_help_view) {
+                      HelpFragment.display(getSupportFragmentManager(), R.string.help_create_view);
+                      return true;
+                  } else if (menuId == R.id.action_create_help_seed) {
+                      HelpFragment.display(getSupportFragmentManager(), R.string.help_create_seed);
+                      return true;
+                  } else if (menuId == R.id.action_create_help_ledger) {
+                      HelpFragment.display(getSupportFragmentManager(), R.string.help_create_ledger);
+                      return true;
+                  } else if (menuId == R.id.action_details_help) {
+                      HelpFragment.display(getSupportFragmentManager(), R.string.help_details);
+                      return true;
+                  } else if (menuId == R.id.action_details_changepw) {
+                      onWalletChangePassword();
+                      return true;
+                  } else if (menuId == R.id.action_license_info) {
+                      AboutFragment.display(getSupportFragmentManager());
+                      return true;
+                  } else if (menuId == R.id.action_help_list) {
+                      HelpFragment.display(getSupportFragmentManager(), R.string.help_list);
+                      return true;
+                  } else if (menuId == R.id.action_help_node) {
+                      HelpFragment.display(getSupportFragmentManager(), R.string.help_node_2);
+                      return true;
+                  } else if (menuId == R.id.action_privacy_policy) {
+                      PrivacyFragment.display(getSupportFragmentManager());
+                      return true;
+                  } else if (menuId == R.id.action_language) {
+                      onChangeLocale();
+                      return true;
+                  } else if (menuId == R.id.action_nodes) {
+                      onNodePrefs();
+                      return true;
+                  } else if (menuId == R.id.action_mobile_miner) {
+                      startActivity(new Intent(this, MobileMinerActivity.class));
+                      return true;
+                  } else if (menuId == R.id.action_debug) {
+                      toggleDebugInfo();
+                      return true;
+                  } else {
+                      return super.onOptionsItemSelected(item);
+                  }""")
+              ],
+              "WalletActivity.java": [
+                  ("""        return switch (item.getItemId()) {
+                      case R.id.action_addressbook -> {
+                          onAddressBook();
+                          yield true;
+                      }
+                      case R.id.action_wallets -> {
+                          showLoginFragment();
+                          yield true;
+                      }
+                      case R.id.action_rescan -> {
+                          onWalletRescan();
+                          yield true;
+                      }
+                      case R.id.action_info -> {
+                          onWalletDetails();
+                          yield true;
+                      }
+                      case R.id.action_credits -> {
+                          CreditsFragment.display(getSupportFragmentManager());
+                          yield true;
+                      }
+                      case R.id.action_share -> {
+                          onShareTxInfo();
+                          yield true;
+                      }
+                      case R.id.action_help_tx_info -> {
+                          HelpFragment.display(getSupportFragmentManager(), R.string.help_tx_details);
+                          yield true;
+                      }
+                      case R.id.action_help_wallet -> {
+                          HelpFragment.display(getSupportFragmentManager(), R.string.help_wallet);
+                          yield true;
+                      }
+                      case R.id.action_details_help -> {
+                          HelpFragment.display(getSupportFragmentManager(), R.string.help_details);
+                          yield true;
+                      }
+                      case R.id.action_details_changepw -> {
+                          onWalletChangePassword();
+                          yield true;
+                      }
+                      case R.id.action_help_send -> {
+                          HelpFragment.display(getSupportFragmentManager(), R.string.help_send);
+                          yield true;
+                      }
+                      case R.id.action_help_address_book -> {
+                          HelpFragment.display(getSupportFragmentManager(), R.string.help_address_book);
+                          yield true;
+                      }
+                      case R.id.action_rename -> {
+                          onAccountRename();
+                          yield true;
+                      }
+                      case R.id.action_mobile_miner -> {
+                          startActivity(new Intent(this, MobileMinerActivity.class));
+                          yield true;
+                      }
+                      case R.id.action_stealthmode -> {
+                          if (isStealthMode()) { // disable stealthMode
+                              item.setIcon(R.drawable.ic_stealth_mode_on);
+                              onDisableStealthMode();
+                          } else {
+                              item.setIcon(R.drawable.ic_stealth_mode_off);
+                              onEnableStealthMode();
+                          }
+                          yield true; // disable stealthMode
+                      }
+                      default -> super.onOptionsItemSelected(item);
+                  };""",
+                   """        int menuId = item.getItemId();
+                  if (menuId == R.id.action_addressbook) {
+                      onAddressBook();
+                      return true;
+                  } else if (menuId == R.id.action_wallets) {
+                      showLoginFragment();
+                      return true;
+                  } else if (menuId == R.id.action_rescan) {
+                      onWalletRescan();
+                      return true;
+                  } else if (menuId == R.id.action_info) {
+                      onWalletDetails();
+                      return true;
+                  } else if (menuId == R.id.action_credits) {
+                      CreditsFragment.display(getSupportFragmentManager());
+                      return true;
+                  } else if (menuId == R.id.action_share) {
+                      onShareTxInfo();
+                      return true;
+                  } else if (menuId == R.id.action_help_tx_info) {
+                      HelpFragment.display(getSupportFragmentManager(), R.string.help_tx_details);
+                      return true;
+                  } else if (menuId == R.id.action_help_wallet) {
+                      HelpFragment.display(getSupportFragmentManager(), R.string.help_wallet);
+                      return true;
+                  } else if (menuId == R.id.action_details_help) {
+                      HelpFragment.display(getSupportFragmentManager(), R.string.help_details);
+                      return true;
+                  } else if (menuId == R.id.action_details_changepw) {
+                      onWalletChangePassword();
+                      return true;
+                  } else if (menuId == R.id.action_help_send) {
+                      HelpFragment.display(getSupportFragmentManager(), R.string.help_send);
+                      return true;
+                  } else if (menuId == R.id.action_help_address_book) {
+                      HelpFragment.display(getSupportFragmentManager(), R.string.help_address_book);
+                      return true;
+                  } else if (menuId == R.id.action_rename) {
+                      onAccountRename();
+                      return true;
+                  } else if (menuId == R.id.action_mobile_miner) {
+                      startActivity(new Intent(this, MobileMinerActivity.class));
+                      return true;
+                  } else if (menuId == R.id.action_stealthmode) {
+                      if (isStealthMode()) {
+                          item.setIcon(R.drawable.ic_stealth_mode_on);
+                          onDisableStealthMode();
+                      } else {
+                          item.setIcon(R.drawable.ic_stealth_mode_off);
+                          onEnableStealthMode();
+                      }
+                      return true;
+                  } else {
+                      return super.onOptionsItemSelected(item);
+                  }""")
+              ]
+          }
+          for name, replacements in patches.items():
+              path = root / name
+              source = path.read_text()
+              for old, new in replacements:
+                  if old not in source:
+                      raise SystemExit(f"Expected upstream block not found in {name}; refusing partial patch")
+                  source = source.replace(old, new, 1)
+              path.write_text(source)
+              print(f"Patched {name}: {len(replacements)} resource-ID switch(es)")
+          PY
+
           # ScalaVault uses switch statements over generated R IDs. AGP 8 defaults
           # library resource IDs to non-final; restore final IDs for upstream Java.
           printf '\nandroid.nonFinalResIds=false\n' >> source/gradle.properties
