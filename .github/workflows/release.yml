@@ -49,7 +49,6 @@ jobs:
           git -C mobileminer-upstream checkout --detach FETCH_HEAD
           mkdir -p source/app/src/main/assets/miners/xla
           cp -a mobileminer-upstream/app/src/main/assets/xlarig source/app/src/main/assets/miners/xla/
-          cp -a mobileminer-upstream/app/src/main/assets/lib source/app/src/main/assets/miners/xla/
           for abi in arm64-v8a armeabi-v7a x86_64; do
             chmod 755 "source/app/src/main/assets/miners/xla/xlarig/$abi/xlarig"
             test -s "source/app/src/main/assets/miners/xla/xlarig/$abi/xlarig"
