@@ -39,6 +39,7 @@ jobs:
           git -C scalavault-upstream checkout --detach FETCH_HEAD
           mkdir source/scalavault
           cp -a scalavault-upstream/. source/scalavault/
+          rm -f source/scalavault/build.gradle
           cp source/scalavault-library.gradle.kts source/scalavault/build.gradle.kts
 
       - name: Checkout pinned Scala MobileMiner assets
