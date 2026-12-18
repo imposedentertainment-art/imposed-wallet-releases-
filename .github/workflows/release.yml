@@ -42,7 +42,9 @@ jobs:
 
           # ScalaVault uses switch statements over generated R IDs. AGP 8 defaults
           # library resource IDs to non-final; restore final IDs for upstream Java.
-          printf '\\nandroid.nonFinalResIds=false\\n' >> source/gradle.properties
+          printf '\nandroid.nonFinalResIds=false\n' >> source/gradle.properties
+          printf '%s\n' '--- effective Android Gradle properties ---'
+          tail -n 5 source/gradle.properties
           mkdir -p source/scalavault/app/src/main/res/values
           cat > source/scalavault/app/src/main/res/values/imposed-integration.xml <<'EOF'
           <resources>
