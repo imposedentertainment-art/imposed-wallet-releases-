@@ -31,6 +31,21 @@ jobs:
             "https://api.github.com/repos/imposedentertainment-art/imposed-wallet/tarball/main" \
             | tar -xz --strip-components=1 -C source
 
+      - name: Configure resilient Maven Central mirror
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("settings.gradle.kts")
+          s = p.read_text()
+          old = "repositories { google(); mavenCentral();"
+          new = 'repositories { google(); maven("https://maven.aliyun.com/repository/central"); mavenCentral();'
+          if old not in s:
+              raise SystemExit("Expected dependency repository block not found")
+          p.write_text(s.replace(old, new, 1))
+          PY
+
       - name: Checkout pinned ScalaVault native wallet
         run: |
           set -euo pipefail
