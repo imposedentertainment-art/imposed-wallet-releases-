@@ -1,8 +1,6 @@
 name: Build and publish Imposed Wallet
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -99,12 +97,16 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.WALLET_SIGNING_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [[ -n "$ANDROID_KEYSTORE_B64" ]]; then
-            STORE="$RUNNER_TEMP/imposed-wallet-release.jks"
-            printf '%s' "$ANDROID_KEYSTORE_B64" | base64 --decode > "$STORE"
-            test -s "$STORE"
-            echo "ANDROID_KEYSTORE_PATH=$STORE" >> "$GITHUB_ENV"
+          if [[ -z "$ANDROID_KEYSTORE_B64" ]]; then
+            echo "::error::WALLET_SIGNING_KEYSTORE_B64 is missing."
+            exit 1
           fi
+          STORE="$RUNNER_TEMP/imposed-wallet-release.jks"
+          # GitHub secret values may contain line wrapping copied from a text file.
+          printf '%s' "$ANDROID_KEYSTORE_B64" | tr -d '[:space:]' | base64 --decode > "$STORE"
+          test -s "$STORE"
+          keytool -list -keystore "$STORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          echo "ANDROID_KEYSTORE_PATH=$STORE" >> "$GITHUB_ENV"
           gradle --no-daemon --max-workers=2 --console=plain :app:testReleaseUnitTest
           gradle --no-daemon --max-workers=2 --console=plain :app:assembleRelease
 
