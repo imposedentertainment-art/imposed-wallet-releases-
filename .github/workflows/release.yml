@@ -42,6 +42,16 @@ jobs:
           rm -f source/scalavault/build.gradle
           cp source/scalavault-library.gradle.kts source/scalavault/build.gradle.kts
 
+          # ScalaVault uses switch statements over generated R IDs. AGP 8 defaults
+          # library resource IDs to non-final; restore final IDs for upstream Java.
+          printf '\\nandroid.nonFinalResIds=false\\n' >> source/gradle.properties
+          mkdir -p source/scalavault/app/src/main/res/values
+          cat > source/scalavault/app/src/main/res/values/imposed-integration.xml <<'EOF'
+          <resources>
+              <string name="available_locales" translatable="false">en</string>
+          </resources>
+          EOF
+
       - name: Checkout pinned Scala MobileMiner assets
         run: |
           set -euo pipefail
