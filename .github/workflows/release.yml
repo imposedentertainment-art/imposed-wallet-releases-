@@ -31,6 +31,7 @@ jobs:
             "https://api.github.com/repos/imposedentertainment-art/imposed-wallet/tarball/main" \
             | tar -xz --strip-components=1 -C source
           echo "Source commit: $(curl --fail --silent --show-error --location -H "Authorization: Bearer $SOURCE_TOKEN" "https://api.github.com/repos/imposedentertainment-art/imposed-wallet/commits/main" | jq -r .sha)"
+          echo "Using updated ScalaVault dependency exclusions and Bitcoin wallet constructor."
 
       - name: Configure resilient Maven Central mirror
         working-directory: source
