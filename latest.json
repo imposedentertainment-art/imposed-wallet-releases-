@@ -1,0 +1,15 @@
+{
+  "version": "1.2.0",
+  "versionCode": 3,
+  "packageName": "com.imposed.wallet",
+  "downloadUrl": "https://github.com/imposedentertainment-art/imposed-wallet-releases-/releases/download/v1.2.0/Imposed-Wallet-1.2.0.apk",
+  "sha256": "4fe7e8388790c21f56cb199b7088d17695f5514e285cd5fe7b8669ce4b3a1450",
+  "certificateSha256": "AFE8DF9956BF348EC83B992A2CF930C0F9A032B9A3ED695C9AE465C6B581177C",
+  "releaseNotes": "Bitcoin and Scala wallet with opt-in pool mining. Back up recovery phrases securely. Not independently security audited.",
+  "developer": "Imposed Entertainment",
+  "sourceCode": "https://github.com/imposedentertainment-art/imposed-wallet",
+  "issues": "https://github.com/imposedentertainment-art/imposed-wallet/issues",
+  "architecture": "arm64-v8a,armeabi-v7a,x86_64",
+  "minSdk": 26,
+  "releaseChannel": "stable"
+}
