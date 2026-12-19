@@ -505,6 +505,7 @@ jobs:
           test -s "$STORE"
           keytool -list -keystore "$STORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
           echo "ANDROID_KEYSTORE_PATH=$STORE" >> "$GITHUB_ENV"
+          export ANDROID_KEYSTORE_PATH="$STORE"
           gradle --no-daemon --max-workers=2 --console=plain :app:testReleaseUnitTest
           gradle --no-daemon --max-workers=2 --console=plain :app:assembleRelease
 
