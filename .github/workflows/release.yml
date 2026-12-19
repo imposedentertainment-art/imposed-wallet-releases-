@@ -563,9 +563,13 @@ jobs:
           TAG="v1.2.1"
           ASSET="Imposed-Wallet-1.2.1.apk"
           cp "$APK_PATH" "$RUNNER_TEMP/$ASSET"
-          gh release create "$TAG" "$RUNNER_TEMP/$ASSET" --repo "$GITHUB_REPOSITORY" \
-            --title "Imposed Wallet 1.2.1" \
-            --notes "Imposed Wallet 1.2.1 — redesigned wallet dashboard with separate Wallet, Mine and Settings areas. Bitcoin (BTC) and Scala (XLA) wallet/mining features retained. Mining is opt-in and does not guarantee rewards."
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$RUNNER_TEMP/$ASSET" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "$RUNNER_TEMP/$ASSET" --repo "$GITHUB_REPOSITORY" \
+              --title "Imposed Wallet 1.2.1" \
+              --notes "Imposed Wallet 1.2.1 — redesigned wallet dashboard with separate Wallet, Mine and Settings areas. Bitcoin (BTC) and Scala (XLA) wallet/mining features retained. Mining is opt-in and does not guarantee rewards."
+          fi
           DOWNLOAD_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ASSET"
           curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/verify.apk" "$DOWNLOAD_URL"
           test "$(sha256sum "$RUNNER_TEMP/verify.apk" | awk '{print $1}')" = "$APK_SHA256"
@@ -575,6 +579,13 @@ jobs:
             --arg certificateSha256 "$CERT_SHA256" \
             --arg releaseNotes "Simplified wallet dashboard and navigation. Bitcoin and Scala wallets with opt-in pool mining. Back up recovery phrases securely. Not independently security audited." \
             '{version:$version,versionCode:$versionCode,packageName:$packageName,downloadUrl:$downloadUrl,sha256:$sha256,certificateSha256:$certificateSha256,releaseNotes:$releaseNotes,developer:"Imposed Entertainment",sourceCode:"https://github.com/imposedentertainment-art/imposed-wallet",issues:"https://github.com/imposedentertainment-art/imposed-wallet/issues",architecture:"arm64-v8a,armeabi-v7a,x86_64",minSdk:26,releaseChannel:"stable"}' > latest.json
-          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/latest.json" \
-            -f message="Publish Imposed Wallet 1.2.1 manifest" \
-            -f content="$(base64 -w 0 latest.json)" -f branch="main"
+          MANIFEST_SHA="$(gh api "repos/$GITHUB_REPOSITORY/contents/latest.json?ref=main" --jq .sha 2>/dev/null || true)"
+          if [[ -n "$MANIFEST_SHA" ]]; then
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/latest.json" \
+              -f message="Publish Imposed Wallet 1.2.1 manifest" \
+              -f content="$(base64 -w 0 latest.json)" -f sha="$MANIFEST_SHA" -f branch="main"
+          else
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/latest.json" \
+              -f message="Publish Imposed Wallet 1.2.1 manifest" \
+              -f content="$(base64 -w 0 latest.json)" -f branch="main"
+          fi
