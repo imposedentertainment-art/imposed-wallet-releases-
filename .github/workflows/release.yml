@@ -513,8 +513,10 @@ jobs:
         working-directory: source
         run: |
           set -euo pipefail
-          APK="$PWD/app/build/outputs/apk/release/app-release.apk"
-          test -s "$APK"
+          find "$PWD/app/build/outputs/apk" -type f -name "*.apk" -print
+          APK="$(find "$PWD/app/build/outputs/apk" -type f -name "*.apk" -print -quit)"
+          test -n "$APK" && test -s "$APK"
+          echo "Verifying release APK: $APK"
           if ! ZIPALIGN_INFO="$("$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK" 2>&1)"; then
             printf '%s\n' "$ZIPALIGN_INFO"
             echo "::error::APK zip alignment verification failed."
