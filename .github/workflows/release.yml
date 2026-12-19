@@ -537,8 +537,8 @@ jobs:
           BADGING="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK")"
           printf '%s\n' "$BADGING" | head -n 2
           grep -F "package: name='com.imposed.wallet'" <<< "$BADGING" >/dev/null
-          grep -F "versionCode='3'" <<< "$BADGING" >/dev/null
-          grep -F "versionName='1.2.0'" <<< "$BADGING" >/dev/null
+          grep -F "versionCode='4'" <<< "$BADGING" >/dev/null
+          grep -F "versionName='1.2.1'" <<< "$BADGING" >/dev/null
           SHA256="$(sha256sum "$APK" | awk '{print $1}')"
           echo "apk=$APK" >> "$GITHUB_OUTPUT"
           echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
@@ -547,7 +547,7 @@ jobs:
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Imposed-Wallet-1.2.0-release
+          name: Imposed-Wallet-1.2.1-release
           path: ${{ steps.verify.outputs.apk }}
           if-no-files-found: error
           retention-days: 30
@@ -560,21 +560,21 @@ jobs:
           CERT_SHA256: ${{ steps.verify.outputs.certificate_sha256 }}
         run: |
           set -euo pipefail
-          TAG="v1.2.0"
-          ASSET="Imposed-Wallet-1.2.0.apk"
+          TAG="v1.2.1"
+          ASSET="Imposed-Wallet-1.2.1.apk"
           cp "$APK_PATH" "$RUNNER_TEMP/$ASSET"
           gh release create "$TAG" "$RUNNER_TEMP/$ASSET" --repo "$GITHUB_REPOSITORY" \
-            --title "Imposed Wallet 1.2.0" \
-            --notes "Imposed Wallet 1.2.0 — Bitcoin (BTC) and Scala (XLA) wallet/mining release. Mining is opt-in and does not guarantee rewards. This release has not undergone an independent security audit."
+            --title "Imposed Wallet 1.2.1" \
+            --notes "Imposed Wallet 1.2.1 — redesigned wallet dashboard with separate Wallet, Mine and Settings areas. Bitcoin (BTC) and Scala (XLA) wallet/mining features retained. Mining is opt-in and does not guarantee rewards."
           DOWNLOAD_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ASSET"
           curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/verify.apk" "$DOWNLOAD_URL"
           test "$(sha256sum "$RUNNER_TEMP/verify.apk" | awk '{print $1}')" = "$APK_SHA256"
-          jq -n --arg version "1.2.0" --argjson versionCode 3 \
+          jq -n --arg version "1.2.1" --argjson versionCode 4 \
             --arg packageName "com.imposed.wallet" \
             --arg downloadUrl "$DOWNLOAD_URL" --arg sha256 "$APK_SHA256" \
             --arg certificateSha256 "$CERT_SHA256" \
-            --arg releaseNotes "Bitcoin and Scala wallet with opt-in pool mining. Back up recovery phrases securely. Not independently security audited." \
+            --arg releaseNotes "Simplified wallet dashboard and navigation. Bitcoin and Scala wallets with opt-in pool mining. Back up recovery phrases securely. Not independently security audited." \
             '{version:$version,versionCode:$versionCode,packageName:$packageName,downloadUrl:$downloadUrl,sha256:$sha256,certificateSha256:$certificateSha256,releaseNotes:$releaseNotes,developer:"Imposed Entertainment",sourceCode:"https://github.com/imposedentertainment-art/imposed-wallet",issues:"https://github.com/imposedentertainment-art/imposed-wallet/issues",architecture:"arm64-v8a,armeabi-v7a,x86_64",minSdk:26,releaseChannel:"stable"}' > latest.json
           gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/latest.json" \
-            -f message="Publish Imposed Wallet 1.2.0 manifest" \
+            -f message="Publish Imposed Wallet 1.2.1 manifest" \
             -f content="$(base64 -w 0 latest.json)" -f branch="main"
