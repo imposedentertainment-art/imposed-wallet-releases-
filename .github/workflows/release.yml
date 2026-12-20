@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  packages: read
 
 concurrency:
   group: imposed-wallet-release
@@ -489,6 +490,7 @@ jobs:
       - name: Build production release APK
         working-directory: source
         env:
+          GITHUB_TOKEN: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
           ANDROID_KEYSTORE_B64: ${{ secrets.WALLET_SIGNING_KEYSTORE_B64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.WALLET_SIGNING_STORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.WALLET_SIGNING_KEY_ALIAS }}
@@ -537,8 +539,8 @@ jobs:
           BADGING="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK")"
           printf '%s\n' "$BADGING" | head -n 2
           grep -F "package: name='com.imposed.wallet'" <<< "$BADGING" >/dev/null
-          grep -F "versionCode='4'" <<< "$BADGING" >/dev/null
-          grep -F "versionName='1.2.1'" <<< "$BADGING" >/dev/null
+          grep -F "versionCode='5'" <<< "$BADGING" >/dev/null
+          grep -F "versionName='1.3.0'" <<< "$BADGING" >/dev/null
           SHA256="$(sha256sum "$APK" | awk '{print $1}')"
           echo "apk=$APK" >> "$GITHUB_OUTPUT"
           echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
@@ -547,7 +549,7 @@ jobs:
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Imposed-Wallet-1.2.1-release
+          name: Imposed-Wallet-1.3.0-release
           path: ${{ steps.verify.outputs.apk }}
           if-no-files-found: error
           retention-days: 30
@@ -560,8 +562,8 @@ jobs:
           CERT_SHA256: ${{ steps.verify.outputs.certificate_sha256 }}
         run: |
           set -euo pipefail
-          TAG="v1.2.1"
-          ASSET="Imposed-Wallet-1.2.1.apk"
+          TAG="v1.3.0"
+          ASSET="Imposed-Wallet-1.3.0.apk"
           cp "$APK_PATH" "$RUNNER_TEMP/$ASSET"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" "$RUNNER_TEMP/$ASSET" --repo "$GITHUB_REPOSITORY" --clobber
@@ -573,7 +575,7 @@ jobs:
           DOWNLOAD_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ASSET"
           curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/verify.apk" "$DOWNLOAD_URL"
           test "$(sha256sum "$RUNNER_TEMP/verify.apk" | awk '{print $1}')" = "$APK_SHA256"
-          jq -n --arg version "1.2.1" --argjson versionCode 4 \
+          jq -n --arg version "1.2.1" --argjson versionCode 5 \
             --arg packageName "com.imposed.wallet" \
             --arg downloadUrl "$DOWNLOAD_URL" --arg sha256 "$APK_SHA256" \
             --arg certificateSha256 "$CERT_SHA256" \
