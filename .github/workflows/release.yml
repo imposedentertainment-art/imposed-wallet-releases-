@@ -572,7 +572,7 @@ jobs:
               --title "Imposed Wallet 1.3.0" \
               --notes "Imposed Wallet 1.3.0 — modern multi-asset dashboard with native BTC and XLA wallets plus ETH, SOL, LTC, DOGE, XRP, BNB Smart Chain, Polygon, Avalanche C-Chain and TRON addresses and live balances. Native Scala wallet creation, recovery, receive and send. BTC and XLA mining remain opt-in. Additional-chain send flows are not yet enabled. Not independently security audited."
           fi
-          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Imposed Wallet 1.3.0" --notes "Imposed Wallet 1.3.0 — modern multi-asset dashboard with BTC, ETH, SOL, LTC, DOGE, XRP, BNB Smart Chain, Polygon, Avalanche C-Chain and TRON address/balance support. Native in-app Scala wallet creation, recovery, receive and send. BTC and XLA mining remain opt-in. Additional multi-chain send flows are not yet enabled. Not independently security audited."
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Imposed Wallet 1.3.0" --notes "Imposed Wallet 1.3.0 — modern multi-asset dashboard with BTC, ETH, SOL, LTC, DOGE, XRP, BNB Smart Chain, Polygon, Avalanche C-Chain and TRON address/balance support. Native in-app Scala wallet creation, recovery, receive and send. BTC and XLA mining remain opt-in. Additional-chain send flows are not yet enabled. Not independently security audited."
           DOWNLOAD_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ASSET"
           curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/verify.apk" "$DOWNLOAD_URL"
           test "$(sha256sum "$RUNNER_TEMP/verify.apk" | awk '{print $1}')" = "$APK_SHA256"
@@ -580,7 +580,7 @@ jobs:
             --arg packageName "com.imposed.wallet" \
             --arg downloadUrl "$DOWNLOAD_URL" --arg sha256 "$APK_SHA256" \
             --arg certificateSha256 "$CERT_SHA256" \
-            --arg releaseNotes "Modernised asset dashboard. Bitcoin wallet plus locally derived Ethereum, Solana, Litecoin, Dogecoin, XRP and BNB receive addresses. Scala mining remains available; native XLA wallet controls are not yet complete. Back up recovery phrases securely. Not independently security audited." \
+            --arg releaseNotes "Modern multi-asset dashboard. Native BTC and XLA wallets with in-app send and receive. ETH, SOL, LTC, DOGE, XRP, BNB Smart Chain, Polygon, Avalanche and TRON addresses with live balance lookups. Additional-chain send flows are not yet enabled. Mining is opt-in. Not independently security audited." \
             '{version:$version,versionCode:$versionCode,packageName:$packageName,downloadUrl:$downloadUrl,sha256:$sha256,certificateSha256:$certificateSha256,releaseNotes:$releaseNotes,developer:"Imposed Entertainment",sourceCode:"https://github.com/imposedentertainment-art/imposed-wallet",issues:"https://github.com/imposedentertainment-art/imposed-wallet/issues",architecture:"arm64-v8a,armeabi-v7a,x86_64",minSdk:26,releaseChannel:"stable"}' > latest.json
           MANIFEST_SHA="$(gh api "repos/$GITHUB_REPOSITORY/contents/latest.json?ref=main" --jq .sha 2>/dev/null || true)"
           if [[ -n "$MANIFEST_SHA" ]]; then
@@ -589,6 +589,6 @@ jobs:
               -f content="$(base64 -w 0 latest.json)" -f sha="$MANIFEST_SHA" -f branch="main"
           else
             gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/latest.json" \
-              -f message="Publish Imposed Wallet 1.2.1 manifest" \
+              -f message="Publish Imposed Wallet 1.3.0 manifest" \
               -f content="$(base64 -w 0 latest.json)" -f branch="main"
           fi
