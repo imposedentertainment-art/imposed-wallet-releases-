@@ -570,7 +570,7 @@ jobs:
           else
             gh release create "$TAG" "$RUNNER_TEMP/$ASSET" --repo "$GITHUB_REPOSITORY" \
               --title "Imposed Wallet 1.2.1" \
-              --notes "Imposed Wallet 1.2.1 — redesigned wallet dashboard with separate Wallet, Mine and Settings areas. Bitcoin plus Ethereum, Solana, Litecoin, Dogecoin, XRP and BNB address derivation; Scala mining retained while native XLA wallet integration is rebuilt. Mining is opt-in and does not guarantee rewards."
+              --notes "Imposed Wallet 1.2.1 — redesigned wallet dashboard with separate Wallet, Mine and Settings areas. Bitcoin, Ethereum, Solana, Litecoin, Dogecoin, XRP, BNB Smart Chain, Polygon, Avalanche and TRON wallets, plus native in-app Scala wallet creation, recovery, receive and send. Mining is opt-in and does not guarantee rewards."
           fi
           DOWNLOAD_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ASSET"
           curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/verify.apk" "$DOWNLOAD_URL"
