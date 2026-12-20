@@ -570,7 +570,7 @@ jobs:
           else
             gh release create "$TAG" "$RUNNER_TEMP/$ASSET" --repo "$GITHUB_REPOSITORY" \
               --title "Imposed Wallet 1.2.1" \
-              --notes "Imposed Wallet 1.2.1 — redesigned wallet dashboard with separate Wallet, Mine and Settings areas. Bitcoin (BTC) and Scala (XLA) wallet/mining features retained. Mining is opt-in and does not guarantee rewards."
+              --notes "Imposed Wallet 1.2.1 — redesigned wallet dashboard with separate Wallet, Mine and Settings areas. Bitcoin plus Ethereum, Solana, Litecoin, Dogecoin, XRP and BNB address derivation; Scala mining retained while native XLA wallet integration is rebuilt. Mining is opt-in and does not guarantee rewards."
           fi
           DOWNLOAD_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ASSET"
           curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/verify.apk" "$DOWNLOAD_URL"
@@ -579,7 +579,7 @@ jobs:
             --arg packageName "com.imposed.wallet" \
             --arg downloadUrl "$DOWNLOAD_URL" --arg sha256 "$APK_SHA256" \
             --arg certificateSha256 "$CERT_SHA256" \
-            --arg releaseNotes "Simplified wallet dashboard and navigation. Bitcoin and Scala wallets with opt-in pool mining. Back up recovery phrases securely. Not independently security audited." \
+            --arg releaseNotes "Modernised asset dashboard. Bitcoin wallet plus locally derived Ethereum, Solana, Litecoin, Dogecoin, XRP and BNB receive addresses. Scala mining remains available; native XLA wallet controls are not yet complete. Back up recovery phrases securely. Not independently security audited." \
             '{version:$version,versionCode:$versionCode,packageName:$packageName,downloadUrl:$downloadUrl,sha256:$sha256,certificateSha256:$certificateSha256,releaseNotes:$releaseNotes,developer:"Imposed Entertainment",sourceCode:"https://github.com/imposedentertainment-art/imposed-wallet",issues:"https://github.com/imposedentertainment-art/imposed-wallet/issues",architecture:"arm64-v8a,armeabi-v7a,x86_64",minSdk:26,releaseChannel:"stable"}' > latest.json
           MANIFEST_SHA="$(gh api "repos/$GITHUB_REPOSITORY/contents/latest.json?ref=main" --jq .sha 2>/dev/null || true)"
           if [[ -n "$MANIFEST_SHA" ]]; then
