@@ -570,7 +570,7 @@ jobs:
           else
             gh release create "$TAG" "$RUNNER_TEMP/$ASSET" --repo "$GITHUB_REPOSITORY" \
               --title "Imposed Wallet 1.3.0" \
-              --notes "Imposed Wallet 1.2.1 — redesigned wallet dashboard with separate Wallet, Mine and Settings areas. Bitcoin, Ethereum, Solana, Litecoin, Dogecoin, XRP, BNB Smart Chain, Polygon, Avalanche and TRON wallets, plus native in-app Scala wallet creation, recovery, receive and send. Mining is opt-in and does not guarantee rewards."
+              --notes "Imposed Wallet 1.3.0 — modern multi-asset dashboard with native BTC and XLA wallets plus ETH, SOL, LTC, DOGE, XRP, BNB Smart Chain, Polygon, Avalanche C-Chain and TRON addresses and live balances. Native Scala wallet creation, recovery, receive and send. BTC and XLA mining remain opt-in. Additional-chain send flows are not yet enabled. Not independently security audited."
           fi
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Imposed Wallet 1.3.0" --notes "Imposed Wallet 1.3.0 — modern multi-asset dashboard with BTC, ETH, SOL, LTC, DOGE, XRP, BNB Smart Chain, Polygon, Avalanche C-Chain and TRON address/balance support. Native in-app Scala wallet creation, recovery, receive and send. BTC and XLA mining remain opt-in. Additional multi-chain send flows are not yet enabled. Not independently security audited."
           DOWNLOAD_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ASSET"
@@ -585,7 +585,7 @@ jobs:
           MANIFEST_SHA="$(gh api "repos/$GITHUB_REPOSITORY/contents/latest.json?ref=main" --jq .sha 2>/dev/null || true)"
           if [[ -n "$MANIFEST_SHA" ]]; then
             gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/latest.json" \
-              -f message="Publish Imposed Wallet 1.2.1 manifest" \
+              -f message="Publish Imposed Wallet 1.3.0 manifest" \
               -f content="$(base64 -w 0 latest.json)" -f sha="$MANIFEST_SHA" -f branch="main"
           else
             gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/latest.json" \
